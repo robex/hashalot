@@ -1,0 +1,12 @@
+{
+    "permissions": [
+        "clipboardWrite",
+        "contextMenus",
+        "menus"
+    ],
+    "background": {
+        "scripts": [
+            "js/background.js"
+        ]
+    }
+}

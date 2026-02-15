@@ -1,0 +1,9 @@
+{
+    "permissions": [
+        "contextMenus",
+        "tabs"
+    ],
+    "background": {
+        "service_worker": "js/background.js"
+    }
+}
