@@ -14,6 +14,6 @@ elif [ "$TARGET" = "firefox" ]; then
     jq -s '.[0] * .[1]' manifest.base.json manifest.firefox.json > .dev/manifest.json
     TMPDIR=~/tmp-dir/ web-ext run  --source-dir=.dev --url https://ipinfo.io
 else
-    echo "Usage: ./build.sh [firefox|chrome]"
+    echo "Usage: ./run.sh [firefox|chrome]"
     exit 1
 fi
