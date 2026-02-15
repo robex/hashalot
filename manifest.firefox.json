@@ -1,4 +1,7 @@
 {
+    "icons": {
+        "128": "icons/icon.svg"
+    },
     "permissions": [
         "clipboardWrite",
         "contextMenus",

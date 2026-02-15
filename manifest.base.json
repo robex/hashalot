@@ -3,8 +3,5 @@
     "author": "robex",
     "name": "hashalot",
     "version": "1.0",
-    "description": "Hash/IP/domain lookup tool",
-    "icons": {
-        "128": "icons/icon.svg"
-    }
+    "description": "Hash/IP/domain lookup tool"
 }
