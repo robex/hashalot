@@ -44,7 +44,7 @@ const services = {
             switch (type) {
                 case "ipv4":
                 case "ipv6":
-                    return base + "/ip/" + term + "/detection";
+                    return base + "/ip-address/" + term + "/detection";
                 case "domain":
                     return base + "/domain/" + term + "/detection";
                 case "url":
@@ -68,7 +68,7 @@ const services = {
             switch (type) {
                 case "ipv4":
                 case "ipv6":
-                    return base + "/ip-address/" + term;
+                    return base + "/ip/" + term;
                 case "domain":
                     return base + "/domain/" + term;
                 case "url":
