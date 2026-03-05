@@ -1,44 +1,102 @@
 const isFirefox = typeof browser !== "undefined";
 
+function detectType(str) {
+    const patterns = {
+        md5: /^[a-f0-9]{32}$/i,
+        sha1: /^[a-f0-9]{40}$/i,
+        sha256: /^[a-f0-9]{64}$/i,
+        ipv4: /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/,
+        ipv6: /^(([0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(::1)|(::))$/i,
+        domain: /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.[a-z]{2,})+$/i
+    };
+
+    if (patterns.md5.test(str)) return "md5";
+    if (patterns.sha1.test(str)) return "sha1";
+    if (patterns.sha256.test(str)) return "sha256";
+    if (patterns.ipv4.test(str)) return "ipv4";
+    if (patterns.ipv6.test(str)) return "ipv6";
+
+    try {
+        new URL(str);
+        return "url";
+    } catch (_) { }
+
+    if (patterns.domain.test(str)) return "domain";
+
+    return "unknown";
+}
+
+async function digestMessage(message) {
+    const msgUint8 = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+
+    return hashHex;
+}
+
 const services = {
     virustotal: {
         title: "VirusTotal",
-        getUrl: (term) =>
-            "https://www.virustotal.com/gui/file/" +
-            encodeURIComponent(term) +
-            "/detection"
+        getUrl: async function (term, type) {
+            const base = "https://www.virustotal.com/gui";
+
+            switch (type) {
+                case "ipv4":
+                case "ipv6":
+                    return base + "/ip/" + term + "/detection";
+                case "domain":
+                    return base + "/domain/" + term + "/detection";
+                case "url":
+                    let digest = await digestMessage(term);
+                    return base + "/url/" + digest + "/detection";
+                default:
+                    return base + "/file/" + term + "/detection";
+            }
+        }
     },
     ipinfo: {
         title: "IPinfo",
-        getUrl: (term) =>
+        getUrl: (term, type) =>
             "https://ipinfo.io/" + encodeURIComponent(term)
     },
     otx: {
         title: "AlienVault OTX",
-        getUrl: (term) =>
-            "https://otx.alienvault.com/indicator/file/" +
-            encodeURIComponent(term)
+        getUrl: function (term, type) {
+            const base = "https://otx.alienvault.com/indicator";
+
+            switch (type) {
+                case "ipv4":
+                case "ipv6":
+                    return base + "/ip-address/" + term;
+                case "domain":
+                    return base + "/domain/" + term;
+                case "url":
+                    return base + "/url/" + term;
+                default:
+                    return base + "/file/" + term;
+            }
+        }
     },
     joesandbox: {
         title: "JoeSandbox",
-        getUrl: (term) =>
+        getUrl: (term, type) =>
             "https://www.joesandbox.com/search?q=" +
             encodeURIComponent(term)
     },
     hybridanalysis: {
         title: "Hybrid Analysis",
-        getUrl: (term) =>
+        getUrl: (term, type) =>
             "https://www.hybrid-analysis.com/sample/" +
             encodeURIComponent(term)
     },
     anyrun: {
         title: "ANY.RUN",
-        getUrl: (term) =>
+        getUrl: (term, type) =>
             "https://app.any.run/submissions"
     }
 };
 
-// Create context menus when extension installs
 chrome.runtime.onInstalled.addListener(() => {
     for (const key in services) {
         const baseConfig = {
@@ -57,18 +115,21 @@ chrome.runtime.onInstalled.addListener(() => {
     }
 });
 
-// Handle menu click
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+// handle menu click
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     if (!info.selectionText) return;
+
 
     const term = info.selectionText.trim();
     if (!term) return;
+
+    let termType = detectType(term);
 
     const service = services[info.menuItemId];
     if (!service) return;
 
     chrome.tabs.create({
-        url: service.getUrl(term)
+        url: await service.getUrl(term, termType)
     });
 
     if (isFirefox) {
