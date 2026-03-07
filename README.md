@@ -1,5 +1,7 @@
 # hashalot
-Browser extension to quickly access Hash/IP/Domain lookup sites.
+Browser extension to quickly access Hash/IP/Domain lookup sites. You can install it from the Firefox Add-ons store here:
+
+https://addons.mozilla.org/en-US/firefox/addon/hashalot/
 
 ## How it looks like:
 
