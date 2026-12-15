@@ -60,6 +60,20 @@ const services = {
         getUrl: (term, type) =>
             "https://ipinfo.io/" + encodeURIComponent(term)
     },
+    cyberchef: {
+        title: "CyberChef",
+        getUrl: (term, type) => {
+            const bytes = new TextEncoder().encode(term);
+            const binary = Array.from(bytes, b => String.fromCharCode(b)).join("");
+            return "https://gchq.github.io/CyberChef/#input=" +
+                encodeURIComponent(btoa(binary));
+        }
+    },
+    abuseipdb: {
+        title: "AbuseIPDB",
+        getUrl: (term, type) =>
+            "https://www.abuseipdb.com/check/" + term
+    },
     otx: {
         title: "AlienVault OTX",
         getUrl: function (term, type) {
